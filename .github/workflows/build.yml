@@ -1,0 +1,38 @@
+name: Build wifidog-ng apk
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y build-essential clang flex bison g++ gawk \
+            gettext git libncurses5-dev libssl-dev python3-setuptools \
+            rsync swig unzip zlib1g-dev file wget zstd
+
+      - name: Download OpenWrt 25.12.5 x86_64 SDK
+        run: |
+          wget https://downloads.openwrt.org/releases/25.12.5/targets/x86/64/openwrt-sdk-25.12.5-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+          tar --zstd -xf openwrt-sdk-25.12.5-x86-64_*.tar.zst
+          mv openwrt-sdk-25.12.5-x86-64_* sdk
+
+      - name: Clone wifidog-ng and update feeds
+        run: |
+          cd sdk
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+          git clone https://github.com/zhaojh329/wifidog-ng.git package/wifidog-ng
+
+      - name: Compile wifidog-ng
+        run: |
+          cd sdk
+          make defconfig
+          make package/wifidog-ng/compile V=s
+
+      - name: Upload built apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: wifidog-ng-apk
+          path: sdk/bin/**/*.apk
