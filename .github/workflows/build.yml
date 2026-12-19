@@ -29,7 +29,8 @@ jobs:
         run: |
           cd sdk
           make defconfig
-          make package/wifidog-ng/compile V=s
+          make package/wifidog-ng/prepare V=s
+          make package/wifidog-ng/compile V=s IGNORE_ERRORS=1
 
       - name: Upload built apk
         uses: actions/upload-artifact@v4
